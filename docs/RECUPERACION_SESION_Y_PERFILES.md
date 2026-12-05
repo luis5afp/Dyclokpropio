@@ -1,5 +1,22 @@
 # Recuperar cierre de sesión cuando se mezclan versiones instaladas
 
+## Registro del arreglo de inicio con `logo.ico` (30 de noviembre de 2026)
+
+En la instalación local de DYCLOK faltaba el icono esperado en la carpeta del programa. Se restauró copiando el recurso de la instalación oficial de DICloak:
+
+```powershell
+$original = "$env:LOCALAPPDATA\Programs\DICloak"
+$dyclok = "$env:LOCALAPPDATA\Programs\DYCLOK"
+
+if ((Test-Path "$original\logo.ico") -and !(Test-Path "$dyclok\logo.ico")) {
+    Copy-Item "$original\logo.ico" "$dyclok\logo.ico"
+}
+```
+
+El registro de esa ejecución informó `ICONO RESTAURADO`; el archivo de destino quedó con 270,398 bytes. Al volver a abrir DYCLOK se observaron `app.whenReady running`, `create window...` y el Scheduler inicializado con `ipcRegistered=true`.
+
+**Alcance observado:** la copia corrigió la carga del icono y permitió completar el arranque con IPC registrado. En esa prueba, el cierre de sesión quedó pendiente de verificar; por tanto, este arreglo por sí solo no demuestra que el botón **Confirmar** ya cerrara la sesión. El cambio solo copia `logo.ico`; no edita `app.asar` ni los datos de perfiles.
+
 ## Segunda corrección: «Confirmar» no cerraba la sesión
 
 La captura posterior al primer arreglo mostraba la confirmación **normal**,
